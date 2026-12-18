@@ -1,0 +1,306 @@
+<div class="space-y-6">
+  <!-- 1. Page Subtitle & Primary Action -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-sm text-neutral-500">
+      Track monthly campus electricity and water usage, bills, and next-month estimates.
+    </p>
+
+    <button
+      type="button"
+      (click)="openEncodeModal()"
+      class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#141414] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+    >
+      <span class="text-base leading-none">+</span>
+      <span>Add Monthly Bill</span>
+    </button>
+  </div>
+
+  <!-- Two-Tab Bar -->
+  <div class="border-b border-neutral-200">
+    <nav class="-mb-px flex gap-6" aria-label="Utilities Monitoring Tabs">
+      <button
+        type="button"
+        (click)="setActiveTab('records')"
+        class="border-b-2 pb-3 text-sm font-semibold transition"
+        [class.border-neutral-900]="activeTab() === 'records'"
+        [class.text-neutral-900]="activeTab() === 'records'"
+        [class.border-transparent]="activeTab() !== 'records'"
+        [class.text-neutral-500]="activeTab() !== 'records'"
+        [class.hover:text-neutral-800]="activeTab() !== 'records'"
+      >
+        Billing Records
+      </button>
+      <button
+        type="button"
+        (click)="setActiveTab('forecast')"
+        class="border-b-2 pb-3 text-sm font-semibold transition"
+        [class.border-neutral-900]="activeTab() === 'forecast'"
+        [class.text-neutral-900]="activeTab() === 'forecast'"
+        [class.border-transparent]="activeTab() !== 'forecast'"
+        [class.text-neutral-500]="activeTab() !== 'forecast'"
+        [class.hover:text-neutral-800]="activeTab() !== 'forecast'"
+      >
+        Trends &amp; Forecast
+      </button>
+    </nav>
+  </div>
+
+  <!-- Save confirmation banner -->
+  @if (toastMessage()) {
+    <div
+      role="status"
+      class="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800"
+    >
+      <span>{{ toastMessage() }}</span>
+      <button type="button" (click)="toastMessage.set(null)" class="text-emerald-700 hover:underline">
+        Dismiss
+      </button>
+    </div>
+  }
+
+  <!-- TAB 1: Billing Records (Strictly Monitoring) -->
+  @if (activeTab() === 'records') {
+    <section aria-label="Monthly Utility Bills" class="space-y-3">
+      <app-filter-bar
+        [searchQuery]="searchQuery()"
+        searchPlaceholder="Search by month..."
+        [filters]="filterConfigs()"
+        [hasActiveFilters]="hasActiveFilters()"
+        (searchChange)="searchQuery.set($event)"
+        (selectChange)="onFilterSelect($event)"
+        (resetFilters)="resetFilters()"
+      >
+        <span class="text-xs text-neutral-500">
+          Showing {{ filteredRecords().length }} of {{ allRecords().length }} months
+        </span>
+      </app-filter-bar>
+
+      <app-data-table
+        title="Monthly Electricity & Water Bills"
+        [columns]="tableColumns"
+        [rows]="filteredRecords()"
+        emptyMessage="No utility billing records match your search."
+      />
+    </section>
+  }
+
+  <!-- TAB 2: Trends & Forecast (Analytics Only) -->
+  @if (activeTab() === 'forecast') {
+    <div class="space-y-6">
+      <!-- 3 KPI Summary Cards -->
+      <section aria-label="Monthly Utility Averages" class="grid gap-4 sm:grid-cols-3">
+        <app-kpi-card
+          label="Avg. Electricity / Month"
+          [value]="(descriptiveStats().avgElectricityKwh | number) + ' kWh'"
+          [sublabel]="'Total (' + monthsCount() + ' months): ' + (descriptiveStats().totalElectricityKwh | number) + ' kWh'"
+          [trendLabel]="electricityTrendPill().label"
+          [tone]="electricityTrendPill().tone"
+        />
+        <app-kpi-card
+          label="Avg. Water / Month"
+          [value]="(descriptiveStats().avgWaterCubicMeters | number) + ' m³'"
+          [sublabel]="'Total (' + monthsCount() + ' months): ' + (descriptiveStats().totalWaterCubicMeters | number) + ' m³'"
+          [trendLabel]="waterTrendPill().label"
+          [tone]="waterTrendPill().tone"
+        />
+        <app-kpi-card
+          label="Avg. Monthly Bill"
+          [value]="'₱' + (descriptiveStats().avgCombinedExpense | number)"
+          [sublabel]="'Total spent (' + monthsCount() + ' months): ₱' + (descriptiveStats().totalCombinedExpense | number)"
+          [trendLabel]="billChangePill().label"
+          [tone]="billChangePill().tone"
+        />
+      </section>
+
+      <!-- Usage Trends & Next-Month Forecast Panel -->
+      <section class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base font-bold text-neutral-900">
+              Usage Trends &amp; Next-Month Forecast
+            </h2>
+            <p class="text-xs text-neutral-500">
+              Past monthly usage compared with our estimated trend for the next 2 months (Linear Regression)
+            </p>
+          </div>
+
+          <div class="inline-flex rounded-lg border border-neutral-200 bg-neutral-50 p-0.5">
+            <button
+              type="button"
+              (click)="setActiveMetric('electricity')"
+              class="rounded-md px-3 py-1.5 text-xs font-medium transition"
+              [class.bg-[#141414]]="activeMetric() === 'electricity'"
+              [class.text-white]="activeMetric() === 'electricity'"
+              [class.text-neutral-600]="activeMetric() !== 'electricity'"
+            >
+              Electricity (kWh)
+            </button>
+            <button
+              type="button"
+              (click)="setActiveMetric('water')"
+              class="rounded-md px-3 py-1.5 text-xs font-medium transition"
+              [class.bg-[#141414]]="activeMetric() === 'water'"
+              [class.text-white]="activeMetric() === 'water'"
+              [class.text-neutral-600]="activeMetric() !== 'water'"
+            >
+              Water (m&sup3;)
+            </button>
+            <button
+              type="button"
+              (click)="setActiveMetric('expense')"
+              class="rounded-md px-3 py-1.5 text-xs font-medium transition"
+              [class.bg-[#141414]]="activeMetric() === 'expense'"
+              [class.text-white]="activeMetric() === 'expense'"
+              [class.text-neutral-600]="activeMetric() !== 'expense'"
+            >
+              Total Bill (₱)
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-12">
+          <!-- Chart Canvas -->
+          <div class="rounded-xl border border-neutral-200 p-4 lg:col-span-8">
+            <svg viewBox="0 0 580 220" class="h-56 w-full overflow-visible">
+              <!-- Faint horizontal guide lines + Y-axis min/mid/max tick labels -->
+              @for (tick of chartSvg().yTicks; track tick.y) {
+                <line x1="64" [attr.y1]="tick.y" x2="548" [attr.y2]="tick.y" stroke="#f4f4f5" stroke-width="1" />
+                <text
+                  x="56"
+                  [attr.y]="tick.y + 3.5"
+                  text-anchor="end"
+                  fill="#a1a1aa"
+                  font-size="10"
+                >
+                  {{ tick.label }}
+                </text>
+              }
+
+              <!-- Baseline -->
+              <line x1="64" y1="182" x2="548" y2="182" stroke="#e4e4e7" stroke-width="1" />
+
+              <!-- Estimated Trend (dashed) -->
+              <polyline
+                fill="none"
+                stroke="#9e2a2b"
+                stroke-width="2"
+                stroke-dasharray="6 4"
+                [attr.points]="chartSvg().regressionPoints"
+              />
+
+              <!-- Actual Usage line -->
+              <polyline
+                fill="none"
+                stroke="#141414"
+                stroke-width="2.5"
+                [attr.points]="chartSvg().actualPoints"
+              />
+
+              @for (node of chartSvg().nodes; track node.label) {
+                @if (node.yActual !== null) {
+                  <circle [attr.cx]="node.x" [attr.cy]="node.yActual" r="4" fill="#141414" />
+                  <text
+                    [attr.x]="node.x"
+                    [attr.y]="node.labelY"
+                    text-anchor="middle"
+                    fill="#111827"
+                    font-size="10.5"
+                    font-weight="600"
+                    style="paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round;"
+                  >
+                    {{ node.actual | number }}
+                  </text>
+                } @else {
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.yProj"
+                    r="4.5"
+                    fill="#ffffff"
+                    stroke="#9e2a2b"
+                    stroke-width="2.2"
+                  />
+                  <text
+                    [attr.x]="node.x"
+                    [attr.y]="node.labelY"
+                    text-anchor="middle"
+                    fill="#9e2a2b"
+                    font-size="10.5"
+                    font-weight="700"
+                    style="paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round;"
+                  >
+                    {{ node.projected | number }}
+                  </text>
+                }
+
+                <text [attr.x]="node.x" y="206" text-anchor="middle" fill="#71717a" font-size="10.5">
+                  {{ node.label }}
+                </text>
+              }
+            </svg>
+
+            <div class="mt-2 flex flex-wrap items-center gap-5 text-xs text-neutral-500">
+              <span class="inline-flex items-center gap-2">
+                <span class="h-0.5 w-5 bg-[#141414]"></span> Actual Usage ({{ activeRegressionUnit() }})
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <span class="h-0.5 w-5 border-t-2 border-dashed border-[#9e2a2b]"></span> Estimated Trend
+              </span>
+            </div>
+          </div>
+
+          <!-- Forecast Summary Card -->
+          <div class="flex flex-col justify-between rounded-xl border border-neutral-200 bg-neutral-50/60 p-5 lg:col-span-4">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-neutral-500">
+                  FORECAST SUMMARY
+                </span>
+                <app-status-badge
+                  [tone]="activeTrendStatus().tone"
+                  [label]="activeTrendStatus().label"
+                />
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="flex items-center justify-between border-b border-neutral-200 pb-2">
+                  <span class="text-neutral-600">Estimated Next Month ({{ nextPeriodLabel() }})</span>
+                  <span class="font-bold tabular-nums text-neutral-900">
+                    @if (activeMetric() === 'expense') {
+                      ₱{{ activeRegression().nextValue | number }}
+                    } @else {
+                      {{ activeRegression().nextValue | number }} {{ activeRegressionUnit() }}
+                    }
+                  </span>
+                </div>
+                <div class="flex items-center justify-between border-b border-neutral-200 pb-2">
+                  <span class="text-neutral-600">Avg. Monthly Change</span>
+                  <span class="font-semibold tabular-nums text-neutral-900">
+                    {{ formattedMonthlyChange() }}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between border-b border-neutral-200 pb-2">
+                  <span
+                    class="cursor-help text-neutral-600 underline decoration-dotted underline-offset-2"
+                    title="Measures how closely past bills follow a steady line (closer to 1.00 = more reliable)."
+                  >
+                    Forecast Reliability (R&sup2;)
+                  </span>
+                  <span class="font-semibold tabular-nums text-neutral-900">
+                    {{ activeReliability().rSquared | number : '1.2-2' }} ({{ activeReliability().rating }})
+                  </span>
+                </div>
+              </div>
+
+              <p class="text-[11px] leading-relaxed text-neutral-500">
+                Based on {{ monthsCount() }} months of logged bills. Estimates get more accurate as more data is added.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+</div>
+
+<!-- Add Monthly Bill Modal -->
+<app-encode-utility-modal (savedBill)="onBillSaved()" />

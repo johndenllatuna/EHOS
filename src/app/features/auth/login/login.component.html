@@ -1,0 +1,99 @@
+<div class="flex min-h-screen items-center justify-center bg-white px-4 py-10">
+  <div class="w-full max-w-[440px] rounded-2xl border border-neutral-300 bg-white px-8 py-10 shadow-xs sm:px-10">
+    <!-- Institutional & EHOS Logos -->
+    <div class="flex items-center justify-center gap-5">
+      <img src="/images/liceo-logo.webp" alt="Liceo de Cagayan University logo"
+        class="h-[60px] w-auto object-contain" />
+      <div class="h-[60px] w-[60px] shrink-0 overflow-hidden rounded-full">
+        <img src="/images/ehos-logo.png" alt="LDCU EHOS logo" class="h-full w-full scale-[1.35] object-contain" />
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="mt-5 text-center">
+      <h1 class="text-[22px] font-bold tracking-tight text-neutral-900">Sign in to continue</h1>
+      <p class="mt-1.5 text-sm text-neutral-600">Enter your credentials to access your account</p>
+    </div>
+
+    <!-- Error Alert -->
+    @if (errorMessage()) {
+    <div role="alert"
+      class="mt-5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+      {{ errorMessage() }}
+    </div>
+    }
+
+    <!-- Sign-in Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mt-7 space-y-4" novalidate>
+      <div>
+        <label for="login-email" class="mb-1.5 block text-sm font-medium text-neutral-900">
+          Email
+        </label>
+        <input id="login-email" type="email" formControlName="email" autocomplete="email"
+          placeholder="Email@liceo.edu.ph"
+          class="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-sm text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-neutral-900" />
+        @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+        <p class="mt-1 text-xs text-red-600">
+          @if (loginForm.controls.email.hasError('required')) {
+          Institutional email is required.
+          } @else if (loginForm.controls.email.hasError('liceoDomain')) {
+          Must be an authorized @liceo.edu.ph email address.
+          } @else {
+          Enter a valid email address.
+          }
+        </p>
+        }
+      </div>
+
+      <div>
+        <div class="mb-1.5 flex items-center justify-between">
+          <label for="login-password" class="text-sm font-medium text-neutral-900">
+            Password
+          </label>
+          <a routerLink="/reset-password"
+            class="text-sm font-medium text-blue-600 transition hover:text-blue-700 hover:underline">
+            Forgot Password?
+          </a>
+        </div>
+        <div class="relative">
+          <input id="login-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+            autocomplete="current-password"
+            class="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 pr-10 text-sm text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-neutral-900" />
+          <button type="button" (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700">
+            @if (showPassword()) {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 3l18 18M10.58 10.58A3 3 0 0014.42 14.42M9.88 5.09A9.77 9.77 0 0112 4.88c5 0 9.27 3.11 11 7.5a11.72 11.72 0 01-2.54 3.92M6.61 6.61A11.77 11.77 0 001 12.38c1.73 4.39 6 7.5 11 7.5 1.88 0 3.65-.44 5.22-1.22" />
+            </svg>
+            } @else {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            }
+          </button>
+        </div>
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+        <p class="mt-1 text-xs text-red-600">Password is required (minimum 4 characters).</p>
+        }
+      </div>
+
+      <button type="submit"
+        class="mt-2 h-11 w-full rounded-lg bg-[#141414] text-sm font-medium text-white transition hover:bg-neutral-800">
+        Sign in
+      </button>
+    </form>
+
+    <!-- Footer & Demo Quick-Fill -->
+    <div class="mt-6 flex flex-col items-center gap-2 text-center">
+      <p class="text-xs text-neutral-400">Authorized personnel only.</p>
+      <button type="button" (click)="fillDemoCredentials()"
+        class="text-[11px] font-medium text-neutral-500 underline decoration-dotted underline-offset-2 transition hover:text-neutral-900">
+        Fill demo PCO credentials (pco@liceo.edu.ph)
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,139 @@
+<app-modal
+  [open]="open()"
+  title="Encode Monthly Utility Bill"
+  subtitle="Log campus electricity (kWh) and water (m³) billing records (UN SDG 6 & 7)"
+  cancelLabel="Cancel"
+  saveLabel="Save & Exit"
+  [saveDisabled]="form.invalid"
+  maxWidthClass="max-w-xl"
+  (cancelled)="closeModal()"
+  (saved)="onSaveAndExit()"
+>
+  <form [formGroup]="form" class="space-y-4" novalidate>
+    <!-- Billing Period -->
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="util-month" class="mb-1 block text-xs font-semibold text-neutral-700">
+          Billing Month
+        </label>
+        <select
+          id="util-month"
+          formControlName="month"
+          class="h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm outline-none focus:border-neutral-900"
+        >
+          @for (m of months; track m.value) {
+            <option [value]="m.value">{{ m.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="util-year" class="mb-1 block text-xs font-semibold text-neutral-700">
+          Billing Year
+        </label>
+        <select
+          id="util-year"
+          formControlName="year"
+          class="h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm outline-none focus:border-neutral-900"
+        >
+          @for (y of years; track y) {
+            <option [value]="y">{{ y }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <!-- Auto-calculate toggle -->
+    <label class="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-700">
+      <input
+        type="checkbox"
+        [checked]="autoCalculateCost()"
+        (change)="toggleAutoCalc($any($event.target).checked)"
+        class="h-4 w-4 accent-neutral-900"
+      />
+      <span>Auto-compute estimated cost from campus tariff (₱12/kWh &amp; ₱40/m&sup3;)</span>
+    </label>
+
+    <!-- Electricity Fields -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <label for="util-kwh" class="mb-1 block text-xs font-semibold text-neutral-700">
+          Electricity Consumption (kWh)
+        </label>
+        <input
+          id="util-kwh"
+          type="number"
+          min="0"
+          formControlName="electricityKwh"
+          class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+        />
+      </div>
+
+      <div>
+        <label for="util-elec-cost" class="mb-1 block text-xs font-semibold text-neutral-700">
+          Electricity Cost (₱)
+        </label>
+        <input
+          id="util-elec-cost"
+          type="number"
+          min="0"
+          formControlName="electricityCost"
+          class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+        />
+      </div>
+    </div>
+
+    <!-- Water Fields -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div>
+        <label for="util-water" class="mb-1 block text-xs font-semibold text-neutral-700">
+          Water Consumption (m&sup3;)
+        </label>
+        <input
+          id="util-water"
+          type="number"
+          min="0"
+          formControlName="waterCubicMeters"
+          class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+        />
+      </div>
+
+      <div>
+        <label for="util-water-cost" class="mb-1 block text-xs font-semibold text-neutral-700">
+          Water Cost (₱)
+        </label>
+        <input
+          id="util-water-cost"
+          type="number"
+          min="0"
+          formControlName="waterCost"
+          class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+        />
+      </div>
+    </div>
+
+    <!-- Live Combined Total Preview -->
+    <div class="flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3">
+      <span class="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+        Combined Utility Expense
+      </span>
+      <span class="text-lg font-bold text-[#9e2a2b]">
+        ₱{{ combinedPreview().toLocaleString('en-US') }}
+      </span>
+    </div>
+
+    <!-- Notes -->
+    <div>
+      <label for="util-notes" class="mb-1 block text-xs font-semibold text-neutral-700">
+        Remarks / Meter Reading Notes (Optional)
+      </label>
+      <textarea
+        id="util-notes"
+        rows="2"
+        formControlName="notes"
+        placeholder="e.g., Main Campus & Paseo del Rio sub-meter verification"
+        class="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+      ></textarea>
+    </div>
+  </form>
+</app-modal>

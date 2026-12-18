@@ -1,0 +1,288 @@
+<div class="flex h-screen overflow-hidden bg-white text-neutral-900">
+  <!-- Mobile drawer backdrop -->
+  @if (mobileMenuOpen()) {
+    <div
+      class="fixed inset-0 z-30 bg-black/40 lg:hidden"
+      (click)="closeMobileMenu()"
+    ></div>
+  }
+
+  <!-- Persistent Left Sidebar -->
+  <aside
+    class="fixed inset-y-0 left-0 z-40 flex h-full w-[252px] shrink-0 flex-col overflow-hidden border-r border-neutral-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0"
+    [class.-translate-x-full]="!mobileMenuOpen()"
+    [class.translate-x-0]="mobileMenuOpen()"
+  >
+    <!-- Brand Logo & Title -->
+    <div class="flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-4">
+      <a routerLink="/dashboard" (click)="closeMobileMenu()" class="flex items-center gap-3">
+        <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full">
+          <img src="/images/ehos-logo.png" alt="LDCU EHOS logo" class="h-full w-full scale-[1.35] object-contain" />
+        </div>
+        <span class="text-[19px] font-normal tracking-tight text-neutral-900">LICEO EHOS</span>
+      </a>
+      <button
+        type="button"
+        (click)="closeMobileMenu()"
+        aria-label="Close sidebar"
+        class="rounded-lg p-1 text-neutral-500 hover:bg-neutral-100 lg:hidden"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 overflow-y-auto py-2" aria-label="Primary Sidebar Navigation">
+      @for (section of navSections; track $index) {
+        @if (section.title) {
+          <div class="mt-5 mb-1.5 px-4 text-[10.5px] font-bold uppercase tracking-wide text-neutral-900">
+            {{ section.title }}
+          </div>
+        }
+
+        <ul class="space-y-0.5">
+          @for (item of section.items; track item.route) {
+            <li>
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="!bg-[#1a1a1a] !text-white"
+                (click)="closeMobileMenu()"
+                class="flex items-center gap-3 px-4 py-2 text-[13px] font-medium text-neutral-800 transition-colors hover:bg-neutral-100"
+              >
+                <app-sidebar-icon [name]="item.icon" />
+                <span class="truncate">{{ item.label }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </nav>
+
+    <!-- Bottom User Card + Dropdown Menu -->
+    <div class="relative mt-auto shrink-0 border-t border-neutral-200 p-3 pt-3" data-user-menu-root>
+      @if (userMenuOpen()) {
+        <div
+          class="absolute bottom-full left-3 right-3 z-50 mb-2 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xl"
+        >
+          <div class="border-b border-neutral-100 bg-neutral-50 px-3.5 py-2.5">
+            <p class="text-xs font-bold text-neutral-900">{{ currentUser().name }}</p>
+            <p class="truncate text-[11px] text-neutral-500">{{ currentUser().email }}</p>
+          </div>
+          <div class="py-1">
+            <button
+              type="button"
+              (click)="openProfileModal()"
+              class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-neutral-700 transition hover:bg-neutral-100"
+            >
+              <svg class="h-4 w-4 text-neutral-500" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 8a3 3 0 100-6 3 3 0 000 6zM3.465 14.493a1.23 1.23 0 00.41 1.412A9.957 9.957 0 0010 18c2.31 0 4.438-.784 6.131-2.1.43-.333.604-.903.408-1.41a7.002 7.002 0 00-13.074.003z" />
+              </svg>
+              Profile
+            </button>
+            <button
+              type="button"
+              (click)="openSettingsModal()"
+              class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-neutral-700 transition hover:bg-neutral-100"
+            >
+              <svg class="h-4 w-4 text-neutral-500" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M7.84 1.804A1 1 0 018.82 1h2.36a1 1 0 01.98.804l.331 1.652a6.993 6.993 0 011.929 1.115l1.598-.54a1 1 0 011.186.447l1.18 2.044a1 1 0 01-.205 1.251l-1.267 1.113a7.047 7.047 0 010 2.228l1.267 1.113a1 1 0 01.206 1.25l-1.18 2.045a1 1 0 01-1.187.447l-1.598-.54a6.993 6.993 0 01-1.929 1.115l-.33 1.652a1 1 0 01-.98.804H8.82a1 1 0 01-.98-.804l-.331-1.652a6.993 6.993 0 01-1.929-1.115l-1.598.54a1 1 0 01-1.186-.447l-1.18-2.044a1 1 0 01.205-1.251l1.267-1.114a7.05 7.05 0 010-2.227L1.821 7.773a1 1 0 01-.206-1.25l1.18-2.045a1 1 0 011.187-.447l1.598.54A6.993 6.993 0 017.51 3.456l.33-1.652zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+              </svg>
+              Settings
+            </button>
+          </div>
+          <div class="border-t border-neutral-100 py-1">
+            <button
+              type="button"
+              (click)="signOut()"
+              class="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-red-700 transition hover:bg-red-50"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M3 4.25A2.25 2.25 0 015.25 2h5.5A2.25 2.25 0 0113 4.25v2a.75.75 0 01-1.5 0v-2a.75.75 0 00-.75-.75h-5.5a.75.75 0 00-.75.75v11.5c0 .414.336.75.75.75h5.5a.75.75 0 00.75-.75v-2a.75.75 0 011.5 0v2A2.25 2.25 0 0110.75 18h-5.5A2.25 2.25 0 013 15.75V4.25z" clip-rule="evenodd" />
+                <path fill-rule="evenodd" d="M19 10a.75.75 0 00-.75-.75H8.704l1.048-.943a.75.75 0 10-1.004-1.114l-2.5 2.25a.75.75 0 000 1.114l2.5 2.25a.75.75 0 101.004-1.114l-1.048-.943h9.546A.75.75 0 0019 10z" clip-rule="evenodd" />
+              </svg>
+              Sign out
+            </button>
+          </div>
+        </div>
+      }
+
+      <button
+        type="button"
+        (click)="toggleUserMenu()"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="userMenuOpen()"
+        class="flex w-full items-center gap-3 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-left transition hover:border-neutral-400 hover:bg-neutral-50"
+      >
+        <span
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#6b0f1a] text-sm font-semibold text-white"
+        >
+          {{ currentUser().initials }}
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="truncate text-xs font-medium text-neutral-900">
+            {{ sidebarDisplayName() }}
+          </div>
+          <div class="truncate text-[10px] text-neutral-500">
+            {{ currentUser().role }}
+          </div>
+        </div>
+        <svg class="h-4 w-4 shrink-0 text-neutral-400" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 3a.75.75 0 01.55.24l3.25 3.5a.75.75 0 11-1.1 1.02L10 4.852 7.3 7.76a.75.75 0 01-1.1-1.02l3.25-3.5A.75.75 0 0110 3zm-3.76 9.2a.75.75 0 011.06.04l2.7 2.908 2.7-2.908a.75.75 0 111.1 1.02l-3.25 3.5a.75.75 0 01-1.1 0l-3.25-3.5a.75.75 0 01.04-1.06z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Column -->
+  <div class="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
+    <!-- Top Header Bar -->
+    <header class="flex h-16 shrink-0 items-center justify-between px-5 lg:px-8">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          (click)="toggleMobileMenu()"
+          aria-label="Open navigation menu"
+          class="rounded-lg border border-neutral-200 p-2 text-neutral-700 hover:bg-neutral-100 lg:hidden"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <h1 class="text-xl font-extrabold uppercase tracking-tight text-neutral-900 sm:text-2xl">
+          {{ pageTitle() }}
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <app-notification-bell />
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 overflow-y-auto px-5 pb-10 pt-2 lg:px-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<!-- Officer Profile Modal -->
+<app-modal
+  [open]="profileModalOpen()"
+  title="Officer Profile"
+  subtitle="LDCU Office of Environmental Health & Occupational Safety"
+  saveLabel="Save & Exit"
+  (cancelled)="profileModalOpen.set(false)"
+  (saved)="saveProfile()"
+>
+  <div class="space-y-4">
+    <div class="flex items-center gap-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#6b0f1a] text-lg font-bold text-white">
+        {{ currentUser().initials }}
+      </div>
+      <div>
+        <div class="text-sm font-bold text-neutral-900">{{ currentUser().role }}</div>
+        <div class="text-xs text-neutral-500">{{ currentUser().email }}</div>
+      </div>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-xs font-semibold text-neutral-700">Display Name</label>
+      <input
+        type="text"
+        [ngModel]="editName()"
+        (ngModelChange)="editName.set($event)"
+        class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1 block text-xs font-semibold text-neutral-700">Department / Office</label>
+      <input
+        type="text"
+        [ngModel]="editDepartment()"
+        (ngModelChange)="editDepartment.set($event)"
+        class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+      />
+    </div>
+
+    <div>
+      <label class="mb-1 block text-xs font-semibold text-neutral-700">Contact Number</label>
+      <input
+        type="text"
+        [ngModel]="editPhone()"
+        (ngModelChange)="editPhone.set($event)"
+        class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+      />
+    </div>
+  </div>
+</app-modal>
+
+<!-- System Settings Modal -->
+<app-modal
+  [open]="settingsModalOpen()"
+  title="Monitoring Settings"
+  subtitle="Configure compliance deadline alerts and default utility rates"
+  saveLabel="Save & Exit"
+  (cancelled)="settingsModalOpen.set(false)"
+  (saved)="saveSettings()"
+>
+  <div class="space-y-4">
+    <div>
+      <label class="mb-1 block text-xs font-semibold text-neutral-700">
+        Compliance Deadline Alert Lead Time (Days)
+      </label>
+      <input
+        type="number"
+        min="1"
+        max="90"
+        [ngModel]="reminderLeadDays()"
+        (ngModelChange)="reminderLeadDays.set(+$event)"
+        class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+      />
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-neutral-700">
+          Electricity Rate (₱/kWh)
+        </label>
+        <input
+          type="number"
+          step="0.5"
+          [ngModel]="defaultElectricityRate()"
+          (ngModelChange)="defaultElectricityRate.set(+$event)"
+          class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+        />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-neutral-700">
+          Water Rate (₱/m³)
+        </label>
+        <input
+          type="number"
+          step="1"
+          [ngModel]="defaultWaterRate()"
+          (ngModelChange)="defaultWaterRate.set(+$event)"
+          class="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-neutral-900"
+        />
+      </div>
+    </div>
+
+    <label class="flex items-center justify-between rounded-xl border border-neutral-200 p-3.5">
+      <div>
+        <div class="text-xs font-semibold text-neutral-900">Email Compliance Digest</div>
+        <div class="text-[11px] text-neutral-500">
+          Send upcoming SMR/CMR &amp; permit expiry reminders to institutional email
+        </div>
+      </div>
+      <input
+        type="checkbox"
+        [ngModel]="emailAlertsEnabled()"
+        (ngModelChange)="emailAlertsEnabled.set($event)"
+        class="h-4 w-4 accent-neutral-900"
+      />
+    </label>
+  </div>
+</app-modal>
